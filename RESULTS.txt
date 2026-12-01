@@ -1,0 +1,39 @@
+PINoyBOT TRAINING RUN - RESULTS
+
+Dataset: 7,515 labeled tokens across 333 sentences.
+Split method: sentence-grouped; no sentence_id is shared between partitions.
+Training: 5,261 tokens (233 sentences) = 70.04%
+Validation: 1,127 tokens (50 sentences) = 15.00%
+Test: 1,127 tokens (50 sentences) = 15.00%
+
+Validation model comparison:
+Multinomial Naive Bayes: accuracy 0.9201; macro F1 0.9037
+Decision Tree: accuracy 0.8864; macro F1 0.8740
+Selected model: Multinomial Naive Bayes (higher validation macro F1)
+
+Final held-out test results for selected model:
+Accuracy: 0.9228
+Macro precision: 0.9137
+Macro recall: 0.8969
+Macro F1-score: 0.9012
+
+Per-class test metrics:
+ENG: precision 0.81, recall 0.92, F1 0.86, support 244
+FIL: precision 0.95, recall 0.97, F1 0.96, support 640
+OTH: precision 0.97, recall 0.80, F1 0.88, support 243
+
+Confusion matrix (actual rows; predicted columns in order ENG, FIL, OTH):
+[[225, 14, 5],
+ [19, 621, 0],
+ [33, 16, 194]]
+
+Interpretation notes for the group:
+- FIL has the strongest F1-score in this test split.
+- OTH recall is lower than its precision; some OTH tokens were predicted as ENG.
+- ENG recall is high, but ENG precision is lower, meaning some FIL/OTH tokens
+  were incorrectly predicted as ENG.
+- These metrics describe this one held-out split, not guaranteed performance
+  on every possible text. Discuss limitations and examples your group inspected.
+
+The test set was not used to select the model. The final selected pipeline was
+refit using training + validation data, then evaluated once on the test set.
