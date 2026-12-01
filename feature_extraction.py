@@ -1,9 +1,6 @@
 """Feature extraction for PinoyBot's word-level language classifier."""
-
 import re
-
 VOWELS = set("aeiou")
-
 
 def word_features(word):
     """Return orthographic features for one token (not dictionary lookups)."""
