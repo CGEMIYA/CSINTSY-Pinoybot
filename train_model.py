@@ -29,7 +29,7 @@ from feature_extraction import words_to_feature_dicts
 LABELS = ["ENG", "FIL", "OTH"]
 RANDOM_STATE = 69
 
-# Combine character n-grams with manually engineered word features
+# Combine character n-grams with word features defined in word_features() in feature_extraction.py
 def build_features():
     return FeatureUnion([
         ("character_ngrams", TfidfVectorizer(
@@ -136,12 +136,11 @@ def main():
         )
 
     data = pd.read_csv(args.csv_path)
-    required = {"word", "label", "sentence_id"}
+    required = {"word", "label", "sentence_id"} # Only these columns needed
     missing = required - set(data.columns)
     if missing:
         raise ValueError(f"CSV is missing required columns: {sorted(missing)}")
 
-    # Only use the finalized token, label, and sentence ID columns
     data = data[["word", "label", "sentence_id"]].copy()
     data["word"] = data["word"].fillna("").astype(str)
     data["label"] = data["label"].astype(str).str.strip().str.upper()
