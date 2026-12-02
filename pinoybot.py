@@ -42,12 +42,18 @@ def tag_language(tokens: List[str]) -> List[str]:
 
 
 def run_demo_tests():
-    """Run the four sample inputs and display each token with its prediction."""
+    """Runs the four sample inputs and display each token with its prediction."""
     test_cases = [
         ["Love", "kita", "."],
         ["Nag", "lunch", "kami", "sa", "mall", "."],
         ["DLSU", "students", "ay", "masaya", "."],
-        ["Pablo", "went", "home", "kahapon", "."],
+        ["Pablo", "went", "home", "kahapon", "."],#If Pablo is an OTH then its a dataset problem
+        #Since we already have a bunch of capitalization features on feature extraction, we can assume that
+        #It could be a problem with the dataset
+    ["Pablo", "pablo", "PABLO",],
+    ["Manila", "manila", "MANILA"],
+    ["Love", "love", "LOVE"]
+
     ]
 
     for case_number, tokens in enumerate(test_cases, start=1):

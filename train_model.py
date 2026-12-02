@@ -31,7 +31,7 @@ from sklearn.metrics import (
 from feature_extraction import words_to_feature_dicts
 
 LABELS = ["ENG", "FIL", "OTH"]
-RANDOM_STATE = 42
+RANDOM_STATE = 69
 
 
 def build_features():
@@ -39,7 +39,7 @@ def build_features():
     return FeatureUnion([
         ("character_ngrams", TfidfVectorizer(
             analyzer="char",
-            ngram_range=(2, 5),
+            ngram_range=(2,4),
             min_df=2,
             sublinear_tf=True,
             lowercase=False,
@@ -162,7 +162,7 @@ def main():
     train, validation, test = split_by_sentence(data)
     print("DATASET SUMMARY")
     print(f"Total tokens: {len(data)}")
-    print(f"Distinct sentences: {data.sentence_id.nunique()}")
+    print(f"Total Distinct sentences: {data.sentence_id.nunique()}")
     print(f"Training:   {len(train)} tokens / {train.sentence_id.nunique()} sentences")
     print(f"Validation: {len(validation)} tokens / {validation.sentence_id.nunique()} sentences")
     print(f"Test:       {len(test)} tokens / {test.sentence_id.nunique()} sentences")
