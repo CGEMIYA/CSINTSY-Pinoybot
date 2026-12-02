@@ -34,7 +34,7 @@ def build_features():
     return FeatureUnion([
         ("character_ngrams", TfidfVectorizer(
             analyzer="char",
-            ngram_range=(2,4),
+            ngram_range=(2,5),
             min_df=2,
             sublinear_tf=True,
             lowercase=False,
