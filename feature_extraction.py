@@ -1,9 +1,9 @@
-"""Feature extraction for PinoyBot's word-level language classifier."""
 import re
 VOWELS = set("aeiou")
 
+# Returns orthographic features (length, letter counts, ending letter, etc.) for one token
 def word_features(word):
-    """Return orthographic features for one token (not dictionary lookups)."""
+    
     token = str(word)
     lower = token.lower()
     letters = [char for char in lower if char.isalpha()]
@@ -51,5 +51,4 @@ def word_features(word):
 
 
 def words_to_feature_dicts(words):
-    """Convert a collection of tokens into feature dictionaries."""
     return [word_features(word) for word in words]

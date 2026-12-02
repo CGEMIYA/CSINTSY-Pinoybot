@@ -1,8 +1,5 @@
-"""PinoyBot: Filipino-English code-switched word-level language identifier.
-
-The model is trained separately by train_model.py. This file loads that
-trained pipeline and uses it to predict ENG, FIL, or OTH for each token.
-"""
+# This file predicts word tokens into the given language labels (ENG, FIL, OTH)
+# Model is trained by train_model.py (loaded by this file)
 
 import os
 import pickle
@@ -11,9 +8,7 @@ from typing import List
 _MODEL = None
 _MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trained_model.pkl")
 
-
 def _load_model():
-    """Load the trained model once and reuse it for later calls."""
     global _MODEL
 
     if _MODEL is None:
@@ -28,32 +23,25 @@ def _load_model():
 
     return _MODEL
 
-
+# Token prediction into labels (ENG, FIL, OTH)
 def tag_language(tokens: List[str]) -> List[str]: 
-    """Predicts ["Love", "kita", "."] -> into labels like [ENG, FIL,OTH]"""
-    """Predict one language label for every token in the input list."""
     if not tokens:
-        return [] #returns an empty list
+        return []
 
     model = _load_model()
     predictions = model.predict([str(token) for token in tokens])
 
     return [str(tag) for tag in predictions]
 
-
 def run_demo_tests():
-    """Runs the four sample inputs and display each token with its prediction."""
     test_cases = [
         ["Love", "kita", "."],
         ["Nag", "lunch", "kami", "sa", "mall", "."],
         ["DLSU", "students", "ay", "masaya", "."],
-        ["Pablo", "went", "home", "kahapon", "."],#If Pablo is an OTH then its a dataset problem
-        #Since we already have a bunch of capitalization features on feature extraction, we can assume that
-        #It could be a problem with the dataset
-    ["Pablo", "pablo", "PABLO",],
-    ["Manila", "manila", "MANILA"],
-    ["Love", "love", "LOVE"]
-
+        ["Pablo", "went", "home", "kahapon", "."],
+        ["Pablo", "pablo", "PABLO",],
+        ["Manila", "manila", "MANILA"],
+        ["Love", "love", "LOVE"]
     ]
 
     for case_number, tokens in enumerate(test_cases, start=1):

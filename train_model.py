@@ -1,11 +1,7 @@
-"""Train, compare, and evaluate PinoyBot classifiers.
+# Trains the model to be used in pinoybot.py
+# 70/15/15 split is done by sentence_id so tokens from one sentence cannot leak across training, validation, and test sets
 
-Usage:
-    python train_model.py "2627_CSINTSY_S40B_MC02Dataset.xlsx - all_sentences.csv"
-
-The split is performed by sentence_id so tokens from one sentence cannot leak
-across training, validation, and test sets.
-"""
+# To use: python train_model.py "2627_CSINTSY_S40B_MC02Dataset.xlsx - all_sentences.csv"
 
 import argparse
 import os
@@ -33,9 +29,8 @@ from feature_extraction import words_to_feature_dicts
 LABELS = ["ENG", "FIL", "OTH"]
 RANDOM_STATE = 69
 
-
+# Combine character n-grams with manually engineered word features
 def build_features():
-    """Combine character n-grams with manually engineered word features."""
     return FeatureUnion([
         ("character_ngrams", TfidfVectorizer(
             analyzer="char",
@@ -50,9 +45,8 @@ def build_features():
         ])),
     ])
 
-
+# Create the closest possible 70/15/15 token split without sentence leakage
 def split_by_sentence(data):
-    """Create the closest possible 70/15/15 token split without sentence leakage."""
     target_test = round(len(data) * 0.15)
     first_split = GroupShuffleSplit(
         n_splits=1000, test_size=0.15, random_state=RANDOM_STATE
@@ -91,7 +85,7 @@ def split_by_sentence(data):
     train = train_val.iloc[train_idx].reset_index(drop=True)
     validation = train_val.iloc[validation_idx].reset_index(drop=True)
 
-    # Explicitly verify that no sentence appears in more than one partition.
+    # Verify that no sentence appears in more than one partition
     train_ids = set(train.sentence_id)
     validation_ids = set(validation.sentence_id)
     test_ids = set(test.sentence_id)
@@ -147,7 +141,7 @@ def main():
     if missing:
         raise ValueError(f"CSV is missing required columns: {sorted(missing)}")
 
-    # Only the finalized token, label, and sentence ID columns are used.
+    # Only use the finalized token, label, and sentence ID columns
     data = data[["word", "label", "sentence_id"]].copy()
     data["word"] = data["word"].fillna("").astype(str)
     data["label"] = data["label"].astype(str).str.strip().str.upper()
@@ -197,8 +191,8 @@ def main():
     best_model = trained[best_name][0]
     print(f"\nSelected model using validation macro F1: {best_name}")
 
-    # Refit the selected configuration on train + validation, then evaluate once
-    # on the held-out test set. The test set is not used for model selection.
+    # Refit the selected config on train + validation, then evaluate once on the held-out test set. 
+    # Don't use this test set for model selection
     train_validation = pd.concat([train, validation], ignore_index=True)
     best_model.fit(
         train_validation.word.tolist(),
@@ -212,9 +206,9 @@ def main():
         "selected_model": best_name,
         "labels": LABELS,
         "feature_description": (
-            "Character TF-IDF n-grams (2-5) plus word length, letter/vowel/ "
+            "Character TF-IDF n-grams (2-5) + word length, letter/vowel/ "
             "consonant counts and ratios, capitalization, digits, punctuation, "
-            "prefixes, suffixes, and character shape."
+            "prefixes, suffixes, character shape"
         ),
         "random_state": RANDOM_STATE,
     }
